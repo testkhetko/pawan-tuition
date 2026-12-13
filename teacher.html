@@ -469,7 +469,7 @@
   <script>
     const DB_KEY = 'pawan_tuition_master_db_v2';
     const SITE_URL_KEY = 'pawan_student_site_url';
-    const SYNC_API = '/.netlify/functions/sync';
+    const SYNC_API = window.location.hostname.includes('netlify.app') ? '/.netlify/functions/sync' : '/api/sync';
 
     let db = JSON.parse(localStorage.getItem(DB_KEY)) || { updatedAt: "", notice: "", homework: "", students: [], exams: [], notes: [] };
     let sessionPin = '';
