@@ -1,8 +1,28 @@
 {
-  "updatedAt": "13/12/2026, 7:22:40 pm",
+  "updatedAt": "13/12/2026, 8:09:10 pm",
   "notice": "1) Har Sunday subah 8 baje Weekly Test hoga.\n2) Sabhi bache apni copy aur pen zaroor laayein.",
   "homework": "Class 1–5: Table 2 se 15 tak yaad karein.\nClass 6–10: Maths Exercise 1.2 solve karke laayein.",
   "students": [
+    {
+      "id": 1797172750886,
+      "roll": "11",
+      "name": "Sunita Kumari",
+      "cls": "Class 6",
+      "phone": "1111111111",
+      "fee": 500,
+      "present": true,
+      "paid": false,
+      "stars": 5,
+      "badge": "🌟 Star Student",
+      "remark": "Mehnat karte rahein!",
+      "marks": {
+        "hindi": 75,
+        "english": 75,
+        "math": 75,
+        "science": 75,
+        "sst": 75
+      }
+    },
     {
       "id": 1,
       "roll": "101",
