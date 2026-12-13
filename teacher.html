@@ -21,11 +21,11 @@
 
     .header { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 18px 16px; text-align: center; }
     .header h1 { font-size: 1.45rem; font-weight: 800; }
-    .container { max-width: 1060px; margin: 18px auto; padding: 0 14px; }
+    .container { max-width: 1080px; margin: 18px auto; padding: 0 14px; }
 
     .sync-bar {
       background: #fff; border: 2px solid #1e3a8a; border-radius: 14px; padding: 14px 18px;
-      margin-bottom: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
     .sync-pill {
       display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-top: 4px;
@@ -34,6 +34,19 @@
     .sync-pill.saving { background: #dbeafe; color: #1e40af; }
     .sync-pill.warn { background: #fef3c7; color: #92400e; }
     .sync-pill.err { background: #fee2e2; color: #991b1b; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: #fff; padding: 14px 16px; border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-left: 5px solid var(--primary);
+    }
+    .stat-card.green { border-left-color: var(--success); }
+    .stat-card.amber { border-left-color: var(--accent); }
+    .stat-card.red { border-left-color: var(--danger); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--text); margin-top: 2px; }
 
     .tabs {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; background: #fff;
@@ -53,6 +66,11 @@
     input, select, textarea { padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.9rem; outline: none; width: 100%; }
     input:focus, select:focus, textarea:focus { border-color: #3b82f6; }
 
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+      background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+    }
+
     .btn {
       border: none; padding: 9px 14px; border-radius: 9px; font-size: 0.86rem; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none;
@@ -67,7 +85,7 @@
     .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; }
     th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
     th { background: #f8fafc; }
 
@@ -100,10 +118,10 @@
     <div class="login-box">
       <h2 style="color: var(--primary); margin-bottom: 6px;">👨‍🏫 Teacher Admin Login</h2>
       <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 16px;">
-        Pawan Kumar Nayak Tuition Classes<br>(Default PIN: <strong>Sahi Pin Dale </strong>)
+        Pawan Kumar Nayak Tuition Classes
       </p>
-      <input type="password" id="pin-input" placeholder="Enter PIN" style="text-align: center; font-size: 1.1rem; margin-bottom: 12px;" onkeydown="if(event.key==='Enter') checkPin()" />
-      <button class="btn btn-primary" style="width: 100%;" onclick="checkPin()">Unlock Admin Panel</button>
+      <input type="password" id="pin-input" placeholder="Apna PIN Daalein" style="text-align: center; font-size: 1.1rem; margin-bottom: 12px;" onkeydown="if(event.key==='Enter') checkPin()" />
+      <button class="btn btn-primary" style="width: 100%;" onclick="checkPin()">🔓 Unlock Admin Panel</button>
       <p style="margin-top: 12px;"><a href="index.html" style="font-size: 0.82rem; color: #2563eb;">⬅️ Student Portal par jaayein</a></p>
     </div>
   </div>
@@ -127,6 +145,26 @@
         <button class="btn btn-success" onclick="pushToGitHub()">🔄 Sync Now</button>
         <button class="btn btn-whatsapp" onclick="publishWhatsAppSync()">📲 WhatsApp Link</button>
         <a href="index.html" target="_blank" class="btn btn-primary">🌐 Student Portal</a>
+      </div>
+    </div>
+
+    <!-- Live Summary Dashboard -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">👨‍🎓 Total Students</div>
+        <div class="stat-val" id="stat-total">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">✅ Aaj Attendance</div>
+        <div class="stat-val" id="stat-att">0 / 0</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">💰 Fees Jama (Paid)</div>
+        <div class="stat-val" id="stat-paid">₹0</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">⏳ Fees Pending</div>
+        <div class="stat-val" id="stat-pending">₹0</div>
       </div>
     </div>
 
@@ -162,8 +200,32 @@
       <div class="card">
         <div class="card-title">
           <span>📋 Students List</span>
-          <button class="btn btn-outline btn-sm" onclick="reloadFromGitHub(false)">🔄 GitHub se Reload Karein</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" onclick="markAllAttendance(true)">✅ Sabko Present</button>
+            <button class="btn btn-danger btn-sm" onclick="markAllAttendance(false)">❌ Sabko Absent</button>
+            <button class="btn btn-outline btn-sm" onclick="reloadFromGitHub(false)">🔄 Reload</button>
+          </div>
         </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="filter-bar">
+          <input type="text" id="stu-search" placeholder="🔍 Naam ya Roll No se khojein..." style="flex:2; min-width:180px;" oninput="renderStudents()" />
+          <select id="stu-filter-cls" style="flex:1; min-width:130px;" onchange="renderStudents()">
+            <option value="all">Sabhi Classes</option>
+            <option>Nursery</option><option>LKG</option><option>UKG</option>
+            <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+            <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+            <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+          </select>
+          <select id="stu-filter-status" style="flex:1; min-width:130px;" onchange="renderStudents()">
+            <option value="all">Sabhi Students</option>
+            <option value="present">Sirf Present</option>
+            <option value="absent">Sirf Absent</option>
+            <option value="pending">Fees Pending</option>
+            <option value="paid">Fees Paid</option>
+          </select>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead><tr><th>Roll</th><th>Student</th><th>Class</th><th>Attendance</th><th>Fees</th><th>Stars ⭐</th><th>Actions</th></tr></thead>
@@ -240,13 +302,7 @@
 
     <section id="tab-settings" class="tab-content">
       <div class="card">
-        <div class="card-title">🚀 GitHub Auto-Sync Settings (Sirf Ek Baar Bharein)</div>
-        <div style="background:#eff6ff; border-left:4px solid #2563eb; padding:12px; border-radius:8px; margin-bottom:14px; font-size:0.84rem;">
-          <strong>Auto-Sync kaise chalu karein?</strong><br>
-          1. GitHub -> Settings -> Developer settings -> Personal access tokens -> <strong>Fine-grained tokens</strong> par jaayein.<br>
-          2. Repository access mein <code>pawan-tuition</code> chunein aur <strong>Permissions -> Contents: Read and write</strong> karein.<br>
-          3. Token generate karke niche paste karein aur Save dabayein (ye sirf aapke browser mein safe rahega).
-        </div>
+        <div class="card-title">⚙️ GitHub Auto-Sync & Security Settings</div>
         <div class="form-grid" style="margin-bottom: 12px;">
           <div class="form-group">
             <label>GitHub Repo (username/repo)</label>
@@ -265,12 +321,12 @@
           <label>Aapki Live Website ka Link (WhatsApp Share ke liye)</label>
           <input type="text" id="set-site-url" />
         </div>
-        <div class="form-group" style="margin-bottom: 14px; max-width: 240px;">
-          <label>Teacher Admin PIN</label>
-          <input type="text" id="set-pin" value="1234" />
+        <div class="form-group" style="margin-bottom: 14px; max-width: 260px;">
+          <label>Teacher Admin PIN (Har device ke liye Permanent)</label>
+          <input type="text" id="set-pin" placeholder="Naya PIN likhein" />
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings & Connect</button>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings & Sync Live</button>
           <button class="btn btn-dark" onclick="copyDataJson()">📋 Manual Copy JSON</button>
           <button class="btn btn-outline" onclick="downloadDataJson()">⬇️ Download JSON</button>
         </div>
@@ -278,6 +334,7 @@
     </section>
   </div>
 
+  <!-- Marks Modal -->
   <div id="marks-modal" class="modal">
     <div class="modal-box">
       <h3 style="color: var(--primary); margin-bottom: 12px;">📝 Update Result: <span id="m-stu-name"></span></h3>
@@ -297,10 +354,40 @@
         </div>
       </div>
       <div class="form-group" style="margin-top: 10px;"><label>Teacher Remark</label><input type="text" id="m-remark" /></div>
-      <div style="margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end;">
+      <div style="margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
+        <button class="btn btn-whatsapp" onclick="sendMarksWA()">📲 Marks WhatsApp Karein</button>
         <button class="btn btn-outline" onclick="closeMarksModal()">Cancel</button>
         <button class="btn btn-success" onclick="saveStudentMarks()">Save Marks</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Edit Student Modal -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-box">
+      <h3 style="color: var(--primary); margin-bottom: 12px;">✏️ Student Details Edit Karein</h3>
+      <form onsubmit="saveEditStu(event)">
+        <input type="hidden" id="e-id" />
+        <div class="form-grid">
+          <div class="form-group"><label>Roll No *</label><input type="text" id="e-roll" required /></div>
+          <div class="form-group"><label>Student Name *</label><input type="text" id="e-name" required /></div>
+          <div class="form-group">
+            <label>Class *</label>
+            <select id="e-cls">
+              <option>Nursery</option><option>LKG</option><option>UKG</option>
+              <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+              <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+              <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Parent WhatsApp *</label><input type="tel" id="e-phone" pattern="[0-9]{10}" required /></div>
+          <div class="form-group"><label>Monthly Fee (₹) *</label><input type="number" id="e-fee" required /></div>
+        </div>
+        <div style="margin-top: 16px; display: flex; gap: 8px; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Update Details</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -347,11 +434,11 @@
     }
 
     function checkPin() {
-      const savedPin = localStorage.getItem(PIN_KEY) || '1234';
-      if (document.getElementById('pin-input').value.trim() === savedPin) {
+      const savedPin = db.adminPin || localStorage.getItem(PIN_KEY) || '1234';
+      if (document.getElementById('pin-input').value.trim() === String(savedPin)) {
         document.getElementById('login-screen').style.display = 'none';
       } else {
-        alert('Galat PIN! Default Sahi Pin Dale hai.');
+        alert('❌ Galat PIN! Kripya sahi PIN daalein.');
       }
     }
 
@@ -485,12 +572,14 @@
         db.students = db.students || [];
         db.exams = db.exams || [];
         db.notes = db.notes || [];
+        if (db.adminPin) localStorage.setItem(PIN_KEY, db.adminPin);
         localStorage.setItem(DB_KEY, JSON.stringify(db));
         if (!silent) alert('✅ GitHub se fresh data load ho gaya!');
       } else if (!silent) {
         alert('Fresh data load nahi ho paya. Local saved data dikhaya ja raha hai.');
       }
       renderAllAdmin();
+      loadSettings();
     }
 
     function renderAllAdmin() {
@@ -502,6 +591,18 @@
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       btn.classList.add('active');
+    }
+
+    function updateStats() {
+      const list = db.students || [];
+      const presentCount = list.filter(s => s.present).length;
+      const paidAmt = list.filter(s => s.paid).reduce((a, s) => a + (Number(s.fee) || 0), 0);
+      const pendingAmt = list.filter(s => !s.paid).reduce((a, s) => a + (Number(s.fee) || 0), 0);
+
+      document.getElementById('stat-total').textContent = list.length;
+      document.getElementById('stat-att').textContent = `${presentCount} / ${list.length}`;
+      document.getElementById('stat-paid').textContent = `₹${paidAmt}`;
+      document.getElementById('stat-pending').textContent = `₹${pendingAmt}`;
     }
 
     function addStudent(e) {
@@ -516,14 +617,72 @@
       saveDB(); e.target.reset(); document.getElementById('s-fee').value = 500; renderStudents();
     }
 
+    function getFilteredStudents() {
+      const q = (document.getElementById('stu-search')?.value || '').trim().toLowerCase();
+      const clsFilter = document.getElementById('stu-filter-cls')?.value || 'all';
+      const stFilter = document.getElementById('stu-filter-status')?.value || 'all';
+
+      return (db.students || []).filter(s => {
+        if (q && !s.name.toLowerCase().includes(q) && !String(s.roll).toLowerCase().includes(q)) return false;
+        if (clsFilter !== 'all' && s.cls !== clsFilter) return false;
+        if (stFilter === 'present' && !s.present) return false;
+        if (stFilter === 'absent' && s.present) return false;
+        if (stFilter === 'pending' && s.paid) return false;
+        if (stFilter === 'paid' && !s.paid) return false;
+        return true;
+      });
+    }
+
+    function markAllAttendance(status) {
+      const targets = getFilteredStudents();
+      if (targets.length === 0) return;
+      const label = status ? 'Present' : 'Absent';
+      if (!confirm(`Kya aap ${targets.length} students ko ek saath ${label} mark karna chahte hain?`)) return;
+      const ids = new Set(targets.map(s => s.id));
+      db.students.forEach(s => { if (ids.has(s.id)) s.present = status; });
+      saveDB(); renderStudents();
+    }
+
     function toggleAtt(id) { const s = db.students.find(x => x.id === id); if (s) { s.present = !s.present; saveDB(); renderStudents(); } }
     function toggleFee(id) { const s = db.students.find(x => x.id === id); if (s) { s.paid = !s.paid; saveDB(); renderStudents(); } }
     function addStar(id, d) { const s = db.students.find(x => x.id === id); if (s) { s.stars = Math.max(0, s.stars + d); saveDB(); renderStudents(); } }
-    function delStu(id) { if (confirm('Delete karein?')) { db.students = db.students.filter(x => x.id !== id); saveDB(); renderStudents(); } }
+    function delStu(id) { if (confirm('Kya aap is student ko delete karna chahte hain?')) { db.students = db.students.filter(x => x.id !== id); saveDB(); renderStudents(); } }
+
     function sendFeeWA(id) {
       const s = db.students.find(x => x.id === id);
       const msg = `Namaste! 🙏 Pawan Kumar Nayak Tuition Classes se reminder: *${s.name}* (${s.cls}) ki monthly fees *₹${s.fee}* pending hai. 📞 9031047883`;
       window.open(`https://wa.me/91${s.phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function sendAbsentWA(id) {
+      const s = db.students.find(x => x.id === id);
+      const msg = `Namaste! 🙏 Pawan Kumar Nayak Tuition Classes se soochna: Aaj *${s.name}* (${s.cls}) tuition class mein *Absent* hai. Kripya dhyan dein. 📞 9031047883`;
+      window.open(`https://wa.me/91${s.phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openEditStu(id) {
+      const s = db.students.find(x => x.id === id); if (!s) return;
+      document.getElementById('e-id').value = s.id;
+      document.getElementById('e-roll').value = s.roll;
+      document.getElementById('e-name').value = s.name;
+      document.getElementById('e-cls').value = s.cls;
+      document.getElementById('e-phone').value = s.phone;
+      document.getElementById('e-fee').value = s.fee;
+      document.getElementById('edit-modal').style.display = 'flex';
+    }
+    function closeEditModal() { document.getElementById('edit-modal').style.display = 'none'; }
+    function saveEditStu(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('e-id').value);
+      const s = db.students.find(x => x.id === id);
+      if (s) {
+        s.roll = document.getElementById('e-roll').value.trim();
+        s.name = document.getElementById('e-name').value.trim();
+        s.cls = document.getElementById('e-cls').value;
+        s.phone = document.getElementById('e-phone').value.trim();
+        s.fee = Number(document.getElementById('e-fee').value) || 0;
+        saveDB(); closeEditModal(); renderStudents();
+      }
     }
 
     function openMarks(id) {
@@ -555,9 +714,25 @@
         saveDB(true); closeMarksModal();
       }
     }
+    function sendMarksWA() {
+      const id = Number(document.getElementById('m-stu-id').value);
+      const s = db.students.find(x => x.id === id); if (!s) return;
+      const h = Number(document.getElementById('m-hindi').value) || 0;
+      const e = Number(document.getElementById('m-english').value) || 0;
+      const m = Number(document.getElementById('m-math').value) || 0;
+      const sc = Number(document.getElementById('m-science').value) || 0;
+      const ss = Number(document.getElementById('m-sst').value) || 0;
+      const total = h + e + m + sc + ss;
+      const pct = ((total / 500) * 100).toFixed(1);
+      const remark = document.getElementById('m-remark').value;
+      const msg = `📊 *Progress Report — Pawan Kumar Nayak Tuition*\n\n👤 Student: *${s.name}* (${s.cls}, Roll ${s.roll})\n• Hindi: ${h}/100\n• English: ${e}/100\n• Maths: ${m}/100\n• Science: ${sc}/100\n• Social/GK: ${ss}/100\n\n🏆 Total: *${total}/500 (${pct}%)*\n👨‍🏫 Remark: ${remark}`;
+      window.open(`https://wa.me/91${s.phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
 
     function renderStudents() {
-      document.getElementById('admin-student-tbody').innerHTML = (db.students || []).map(s => `
+      updateStats();
+      const list = getFilteredStudents();
+      document.getElementById('admin-student-tbody').innerHTML = list.map(s => `
         <tr>
           <td><strong>${escapeHtml(s.roll)}</strong></td>
           <td><strong>${escapeHtml(s.name)}</strong><br><small style="color:#64748b;">${escapeHtml(s.phone)}</small></td>
@@ -569,13 +744,15 @@
             <strong>${s.stars}⭐</strong>
             <button class="btn btn-warning btn-sm" onclick="addStar(${s.id}, 1)">+1</button>
           </td>
-          <td>
+          <td style="white-space:nowrap;">
             <button class="btn btn-primary btn-sm" onclick="openMarks(${s.id})">📝 Marks</button>
+            <button class="btn btn-outline btn-sm" onclick="openEditStu(${s.id})" title="Edit Details">✏️</button>
             ${!s.paid ? `<button class="btn btn-whatsapp btn-sm" onclick="sendFeeWA(${s.id})">💬 Fee</button>` : ''}
-            <button class="btn btn-outline btn-sm" onclick="delStu(${s.id})">🗑️</button>
+            ${!s.present ? `<button class="btn btn-danger btn-sm" onclick="sendAbsentWA(${s.id})">📩 Absent</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="delStu(${s.id})" title="Delete">🗑️</button>
           </td>
         </tr>
-      `).join('');
+      `).join('') || '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:18px;">Koi student nahi mila.</td></tr>';
     }
 
     function loadNoticeHW() {
@@ -647,17 +824,21 @@
       document.getElementById('set-gh-repo').value = localStorage.getItem(GITHUB_REPO_KEY) || DEFAULT_REPO;
       document.getElementById('set-gh-branch').value = localStorage.getItem(GITHUB_BRANCH_KEY) || DEFAULT_BRANCH;
       document.getElementById('set-gh-token').value = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
-      document.getElementById('set-site-url').value = localStorage.getItem(SITE_URL_KEY) || window.location.href.replace('teacher.html', 'index.html').split('?')[0];
-      document.getElementById('set-pin').value = localStorage.getItem(PIN_KEY) || '1234';
+      document.getElementById('set-site-url').value = localStorage.getItem(SITE_URL_KEY) || new URL('./', window.location.href).href;
+      document.getElementById('set-pin').value = db.adminPin || localStorage.getItem(PIN_KEY) || '1234';
     }
     function saveSettings() {
       localStorage.setItem(GITHUB_REPO_KEY, document.getElementById('set-gh-repo').value.trim() || DEFAULT_REPO);
       localStorage.setItem(GITHUB_BRANCH_KEY, document.getElementById('set-gh-branch').value.trim() || DEFAULT_BRANCH);
       localStorage.setItem(GITHUB_TOKEN_KEY, document.getElementById('set-gh-token').value.trim());
       localStorage.setItem(SITE_URL_KEY, document.getElementById('set-site-url').value.trim());
-      localStorage.setItem(PIN_KEY, document.getElementById('set-pin').value.trim() || '1234');
-      alert('✅ Settings Save! Ab Auto-Sync test kiya ja raha hai...');
-      pushToGitHub();
+
+      const newPin = document.getElementById('set-pin').value.trim() || '1234';
+      localStorage.setItem(PIN_KEY, newPin);
+      db.adminPin = newPin;
+
+      saveDB(true);
+      alert('✅ Settings aur Naya PIN save ho gaya! Live sync ho raha hai...');
     }
 
     function copyDataJson() {
@@ -678,7 +859,7 @@
     }
 
     function publishWhatsAppSync() {
-      const baseUrl = localStorage.getItem(SITE_URL_KEY) || window.location.href.replace('teacher.html', 'index.html').split('?')[0];
+      const baseUrl = localStorage.getItem(SITE_URL_KEY) || new URL('./', window.location.href).href;
       const encoded = toBase64(JSON.stringify(db));
       const syncLink = `${baseUrl}?data=${encodeURIComponent(encoded)}`;
       const msg = `📢 *Pawan Kumar Nayak Tuition Classes*\n\nNaya Result, Homework aur Exam update ho gaya hai! Dekhne ke liye click karein:\n${syncLink}`;
