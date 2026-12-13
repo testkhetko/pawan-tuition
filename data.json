@@ -1,0 +1,79 @@
+{
+  "updatedAt": "13/12/2026",
+  "notice": "1) Har Sunday subah 8 baje Weekly Test hoga.\n2) Sabhi bache apni copy aur pen zaroor laayein.",
+  "homework": "Class 1–5: Table 2 se 15 tak yaad karein.\nClass 6–10: Maths Exercise 1.2 solve karke laayein.",
+  "students": [
+    {
+      "id": 1,
+      "roll": "101",
+      "name": "Aarav Kumar",
+      "cls": "Class 8",
+      "phone": "9031047883",
+      "fee": 600,
+      "present": true,
+      "paid": true,
+      "stars": 18,
+      "badge": "🌟 Star of the Week",
+      "remark": "Bahut achhi mehnat kar rahe hain!",
+      "marks": {
+        "hindi": 85,
+        "english": 82,
+        "math": 92,
+        "science": 88,
+        "sst": 80
+      }
+    },
+    {
+      "id": 2,
+      "roll": "102",
+      "name": "Ananya Kumari",
+      "cls": "Class 10",
+      "phone": "9031047883",
+      "fee": 800,
+      "present": true,
+      "paid": false,
+      "stars": 24,
+      "badge": "🏆 Top Scorer",
+      "remark": "Board exam ke liye taiyari shandaar hai.",
+      "marks": {
+        "hindi": 91,
+        "english": 89,
+        "math": 95,
+        "science": 90,
+        "sst": 87
+      }
+    }
+  ],
+  "exams": [
+    {
+      "id": 1,
+      "title": "Weekly Practice Test (All Subjects)",
+      "cls": "All Classes",
+      "questions": [
+        {
+          "q": "India ki Rajdhani (Capital) kya hai?",
+          "opts": ["Mumbai", "New Delhi", "Patna", "Ranchi"],
+          "ans": 1
+        },
+        {
+          "q": "Paani (Water) ka chemical formula kya hai?",
+          "opts": ["CO2", "O2", "H2O", "NaCl"],
+          "ans": 2
+        },
+        {
+          "q": "15 × 6 kitna hota hai?",
+          "opts": ["80", "85", "90", "95"],
+          "ans": 2
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": 1,
+      "title": "Maths Important Formulas",
+      "cls": "Class 8–10",
+      "content": "(a + b)² = a² + 2ab + b²\n(a - b)² = a² - 2ab + b²\nPythagoras Theorem: H² = P² + B²"
+    }
+  ]
+}
