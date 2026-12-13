@@ -1,5 +1,5 @@
 {
-  "updatedAt": "13/12/2026",
+  "updatedAt": "13/12/2026, 7:22:40 pm",
   "notice": "1) Har Sunday subah 8 baje Weekly Test hoga.\n2) Sabhi bache apni copy aur pen zaroor laayein.",
   "homework": "Class 1–5: Table 2 se 15 tak yaad karein.\nClass 6–10: Maths Exercise 1.2 solve karke laayein.",
   "students": [
@@ -90,5 +90,6 @@
       "cls": "Class 8–10",
       "content": "(a + b)² = a² + 2ab + b²\n(a - b)² = a² - 2ab + b²\nPythagoras Theorem: H² = P² + B²"
     }
-  ]
+  ],
+  "adminPin": "829113"
 }
