@@ -156,7 +156,7 @@
       <div class="card">
         <div class="card-title">🔍 Apna Roll No ya Naam Daal Kar Result Dekhein</div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <input type="text" id="roll-input" placeholder="Roll No (Jaise: 101) ya Apna Naam likhein..." style="flex: 1; min-width: 220px;" />
+          <input type="text" id="roll-input" placeholder="Roll No (Jaise: 101) ya Apna Naam likhein..." style="flex: 1; min-width: 220px;" onkeydown="if(event.key==='Enter') findMyResult()" />
           <button class="btn btn-primary" onclick="findMyResult()">Result Dekhein</button>
         </div>
         <div id="quick-list" style="margin-top: 10px; font-size: 0.82rem; color: var(--muted);"></div>
@@ -232,6 +232,8 @@
   <script>
     const DB_KEY = 'pawan_tuition_master_db_v2';
     const SERVER_CACHE_KEY = 'pawan_last_server_json';
+    const GITHUB_REPO = 'testkhetko/pawan-tuition';
+    const GITHUB_BRANCH = 'main';
 
     const fallbackDB = {
       updatedAt: "Live Sync Ready",
@@ -241,9 +243,16 @@
     };
 
     let db = JSON.parse(localStorage.getItem(DB_KEY)) || fallbackDB;
+    let studentAnswers = {};
 
     function escapeHtml(text) {
       const d = document.createElement('div'); d.textContent = text || ''; return d.innerHTML;
+    }
+
+    function fromBase64(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
     }
 
     function showBanner(msg) {
@@ -252,51 +261,77 @@
       setTimeout(() => { b.style.display = 'none'; }, 5000);
     }
 
-    async function loadLiveData() {
-      // 1. Check ?data= WhatsApp Link override
-      const params = new URLSearchParams(window.location.search);
-      const dataParam = params.get('data');
-      if (dataParam) {
+    async function loadLiveData(isBackground = false) {
+      if (!isBackground) {
+        const params = new URLSearchParams(window.location.search);
+        const dataParam = params.get('data');
+        if (dataParam) {
+          try {
+            const parsed = JSON.parse(fromBase64(dataParam));
+            if (parsed && parsed.students) {
+              db = parsed;
+              localStorage.setItem(DB_KEY, JSON.stringify(db));
+              showBanner("✅ WhatsApp Link se Naya Data Load Ho Gaya!");
+              renderAll();
+              return;
+            }
+          } catch (e) {}
+        }
+      }
+
+      let freshText = null;
+
+      // 1. Direct GitHub Live API (zero deploy delay)
+      try {
+        const ghRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/data.json?ref=${GITHUB_BRANCH}&t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        if (ghRes.ok) {
+          const ghJson = await ghRes.json();
+          if (ghJson.content) freshText = fromBase64(ghJson.content);
+        }
+      } catch (e) {}
+
+      // 2. Fallback to local ./data.json
+      if (!freshText) {
         try {
-          const parsed = JSON.parse(decodeURIComponent(escape(atob(dataParam))));
-          if (parsed && parsed.students) {
-            db = parsed;
-            localStorage.setItem(DB_KEY, JSON.stringify(db));
-            showBanner("✅ WhatsApp Link se Naya Data Load Ho Gaya!");
-            renderAll();
+          const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) freshText = await res.text();
+        } catch (err) {}
+      }
+
+      if (freshText) {
+        try {
+          const serverData = JSON.parse(freshText);
+          const normalized = JSON.stringify(serverData);
+          const lastServerText = localStorage.getItem(SERVER_CACHE_KEY);
+
+          if (normalized !== lastServerText || !localStorage.getItem(DB_KEY)) {
+            db = serverData;
+            localStorage.setItem(DB_KEY, normalized);
+            localStorage.setItem(SERVER_CACHE_KEY, normalized);
+            if (lastServerText) showBanner("✅ Tuition Website par Naya Update Live Ho Gaya Hai!");
+            renderAll(isBackground);
             return;
           }
         } catch (e) {}
       }
 
-      // 2. Always fetch fresh data.json from GitHub/Netlify (no cache)
-      try {
-        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) {
-          const text = await res.text();
-          const serverData = JSON.parse(text);
-          const lastServerText = localStorage.getItem(SERVER_CACHE_KEY);
-
-          // Agar GitHub data.json mein koi bhi change hua hai, turant update karo
-          if (text !== lastServerText || !localStorage.getItem(DB_KEY)) {
-            db = serverData;
-            localStorage.setItem(DB_KEY, JSON.stringify(db));
-            localStorage.setItem(SERVER_CACHE_KEY, text);
-            if (lastServerText) showBanner("✅ Tuition Website par Naya Update Live Ho Gaya Hai!");
-          }
-        }
-      } catch (err) {
-        console.log("Fetching data.json skipped (offline or local file mode)");
-      }
-      renderAll();
+      if (!isBackground) renderAll(false);
     }
 
     window.addEventListener('storage', (e) => {
       if (e.key === DB_KEY && e.newValue) {
         db = JSON.parse(e.newValue);
-        renderAll();
+        renderAll(true);
       }
     });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') loadLiveData(true);
+    });
+
+    setInterval(() => loadLiveData(true), 30000);
 
     function switchTab(id, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -305,7 +340,7 @@
       btn.classList.add('active');
     }
 
-    function renderAll() {
+    function renderAll(preserveExam = false) {
       document.getElementById('last-updated-badge').textContent = "🕒 Updated: " + (db.updatedAt || "Live");
       document.getElementById('stu-notice').textContent = db.notice || "Abhi koi naya notice nahi hai.";
       document.getElementById('stu-homework').textContent = db.homework || "Aaj koi homework nahi diya gaya hai.";
@@ -318,11 +353,29 @@
         </div>
       `).join('');
 
-      document.getElementById('quick-list').innerHTML = "Roll Nos: " + (db.students || []).map(s => `<span style="cursor:pointer; text-decoration:underline; margin-right:8px;" onclick="document.getElementById('roll-input').value='${escapeHtml(s.roll)}'; findMyResult();">${escapeHtml(s.roll)} (${escapeHtml(s.name)})</span>`).join('');
+      const quickListEl = document.getElementById('quick-list');
+      quickListEl.innerHTML = 'Roll Nos: ';
+      (db.students || []).forEach(s => {
+        const span = document.createElement('span');
+        span.style.cssText = 'cursor:pointer; text-decoration:underline; margin-right:8px;';
+        span.textContent = `${s.roll} (${s.name})`;
+        span.onclick = () => {
+          document.getElementById('roll-input').value = s.roll;
+          findMyResult();
+        };
+        quickListEl.appendChild(span);
+      });
 
-      const examSel = document.getElementById('exam-select');
-      examSel.innerHTML = (db.exams || []).map(ex => `<option value="${ex.id}">${escapeHtml(ex.title)} (${escapeHtml(ex.cls)})</option>`).join('');
-      loadExamQuestions();
+      if (document.getElementById('result-output').style.display === 'block' && document.getElementById('roll-input').value.trim()) {
+        findMyResult(true);
+      }
+
+      const hasExamProgress = preserveExam && Object.keys(studentAnswers).length > 0;
+      if (!hasExamProgress) {
+        const examSel = document.getElementById('exam-select');
+        examSel.innerHTML = (db.exams || []).map(ex => `<option value="${ex.id}">${escapeHtml(ex.title)} (${escapeHtml(ex.cls)})</option>`).join('');
+        loadExamQuestions();
+      }
 
       document.getElementById('stu-notes-list').innerHTML = (db.notes || []).length === 0
         ? '<p style="color:#64748b;">Abhi koi notes upload nahi kiye gaye hain.</p>'
@@ -334,11 +387,11 @@
         `).join('');
     }
 
-    function findMyResult() {
+    function findMyResult(silent = false) {
       const q = document.getElementById('roll-input').value.trim().toLowerCase();
-      if (!q) return alert('Kripya apna Roll No ya Naam likhein!');
+      if (!q) { if (!silent) alert('Kripya apna Roll No ya Naam likhein!'); return; }
       const stu = (db.students || []).find(s => String(s.roll).toLowerCase() === q || s.name.toLowerCase().includes(q));
-      if (!stu) return alert('Is Roll No ya Naam ka koi student nahi mila!');
+      if (!stu) { if (!silent) alert('Is Roll No ya Naam ka koi student nahi mila!'); return; }
 
       const m = stu.marks || { hindi: 0, english: 0, math: 0, science: 0, sst: 0 };
       const rows = [
@@ -368,7 +421,6 @@
       document.getElementById('result-output').style.display = 'block';
     }
 
-    let studentAnswers = {};
     function loadExamQuestions() {
       const examId = Number(document.getElementById('exam-select').value);
       const exam = (db.exams || []).find(e => e.id === examId);
@@ -431,7 +483,7 @@
       `;
     }
 
-    loadLiveData();
+    loadLiveData(false);
   </script>
 </body>
 </html>
