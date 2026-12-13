@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawan Kumar Nayak Tuition Classes | Student Portal</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+      color: #fff; padding: 24px 16px; text-align: center;
+      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.25);
+    }
+    .badge-top {
+      display: inline-block; background: rgba(245, 158, 11, 0.2);
+      border: 1px solid #fbbf24; color: #fde68a;
+      padding: 3px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .header h1 { font-size: 1.65rem; font-weight: 800; }
+    .header-meta { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 0.85rem; }
+    .header-meta span { background: rgba(255,255,255,0.14); padding: 4px 12px; border-radius: 8px; }
+
+    .container { max-width: 960px; margin: 20px auto; padding: 0 14px; }
+    .sync-banner {
+      background: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 10px;
+      margin-bottom: 14px; font-size: 0.88rem; font-weight: 600; display: none; text-align: center;
+    }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #fff;
+      padding: 8px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px;
+    }
+    .tab-btn {
+      border: none; background: transparent; padding: 11px 8px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card { background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 18px; }
+    .card-title { font-size: 1.1rem; font-weight: 800; color: var(--primary); margin-bottom: 12px; }
+
+    .notice-box { background: #fffbeb; border-left: 5px solid var(--accent); padding: 14px; border-radius: 10px; white-space: pre-line; font-size: 0.94rem; }
+    .hw-box { background: #eff6ff; border-left: 5px solid #2563eb; padding: 14px; border-radius: 10px; white-space: pre-line; font-size: 0.94rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+
+    .leader-item {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
+      border-radius: 10px; background: #f8fafc; border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .leader-item.top-1 { background: #fef9c3; border-color: #facc15; }
+
+    input, select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.94rem; outline: none; }
+    input:focus, select:focus { border-color: #3b82f6; }
+
+    .btn {
+      border: none; padding: 10px 16px; border-radius: 9px; font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-whatsapp { background: #25d366; color: #fff; text-decoration: none; }
+
+    .report-card { border: 3px double var(--primary); border-radius: 16px; padding: 22px; background: #fff; margin-top: 16px; }
+    .report-head { text-align: center; border-bottom: 2px dashed var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .badge-pill {
+      display: inline-block; background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff;
+      padding: 5px 14px; border-radius: 20px; font-weight: 800; font-size: 0.85rem; margin-top: 6px;
+    }
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+      background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 14px; font-size: 0.9rem;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: #f1f5f9; }
+
+    .quiz-opt {
+      display: block; width: 100%; text-align: left; padding: 12px; margin-top: 8px;
+      border: 1.5px solid var(--border); border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer;
+    }
+    .quiz-opt.selected { background: #dbeafe; border-color: #2563eb; }
+    .quiz-opt.correct { background: #dcfce7; border-color: #10b981; }
+    .quiz-opt.wrong { background: #fee2e2; border-color: #ef4444; }
+
+    .note-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+
+    .footer { text-align: center; margin-top: 30px; padding: 18px 14px; color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--border); }
+    .footer a { color: #e1306c; font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 680px) { .tabs { grid-template-columns: repeat(2, 1fr); } .header h1 { font-size: 1.3rem; } }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-student-card, #printable-student-card * { visibility: visible; }
+      #printable-student-card { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="badge-top">🎓 STUDENT PORTAL • NURSERY TO 10TH (ALL SUBJECTS)</div>
+    <h1>Pawan Kumar Nayak Tuition Classes</h1>
+    <p>Apna Result, Daily Homework, Notice aur Online Exam yahan dekhein</p>
+    <div class="header-meta">
+      <span>📍 Khetko, Nayak Tola</span>
+      <span>📞 +91 9031047883</span>
+      <span id="last-updated-badge">🕒 Updated: Loading...</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="sync-banner" class="sync-banner"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('home', this)">📢 Notice & Homework</button>
+      <button class="tab-btn" onclick="switchTab('result', this)">📊 Mera Result</button>
+      <button class="tab-btn" onclick="switchTab('exam', this)">📝 Online Exam</button>
+      <button class="tab-btn" onclick="switchTab('notes', this)">📚 Study Notes</button>
+    </div>
+
+    <section id="tab-home" class="tab-content active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📢 Tuition Notice Board</div>
+          <div id="stu-notice" class="notice-box">Loading...</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📖 Aaj ka Homework</div>
+          <div id="stu-homework" class="hw-box">Loading...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏆 Tuition Star Toppers (Leaderboard)</div>
+        <div id="stu-leaderboard"></div>
+      </div>
+    </section>
+
+    <section id="tab-result" class="tab-content">
+      <div class="card">
+        <div class="card-title">🔍 Apna Roll No ya Naam Daal Kar Result Dekhein</div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <input type="text" id="roll-input" placeholder="Roll No (Jaise: 101) ya Apna Naam likhein..." style="flex: 1; min-width: 220px;" />
+          <button class="btn btn-primary" onclick="findMyResult()">Result Dekhein</button>
+        </div>
+        <div id="quick-list" style="margin-top: 10px; font-size: 0.82rem; color: var(--muted);"></div>
+
+        <div id="result-output" style="display: none;">
+          <div id="printable-student-card" class="report-card">
+            <div class="report-head">
+              <p style="font-size:0.75rem; font-weight:700; color:#f59e0b;">★ STUDENT PROGRESS REPORT ★</p>
+              <h2 style="color:var(--primary);">Pawan Kumar Nayak Tuition Classes</h2>
+              <p style="font-size:0.82rem; color:#475569;">Khetko, Nayak Tola • Mob: 9031047883</p>
+              <div class="badge-pill" id="res-badge">🌟 Star Student</div>
+            </div>
+            <div class="info-grid">
+              <div><strong>Roll No:</strong> <span id="res-roll"></span></div>
+              <div><strong>Student:</strong> <span id="res-name"></span></div>
+              <div><strong>Class:</strong> <span id="res-class"></span></div>
+              <div><strong>Stars:</strong> <span id="res-stars"></span></div>
+              <div><strong>Attendance:</strong> <span id="res-att"></span></div>
+              <div><strong>Fees Status:</strong> <span id="res-fee"></span></div>
+            </div>
+            <table>
+              <thead><tr><th>Subject</th><th>Max Marks</th><th>Obtained</th><th>Status</th></tr></thead>
+              <tbody id="res-marks-body"></tbody>
+            </table>
+            <div style="margin-top:12px; background:#fffbeb; padding:10px; border-left:4px solid #f59e0b; border-radius:6px; font-size:0.9rem;">
+              <strong>👨‍🏫 Pawan Sir ka Remark:</strong> <span id="res-remark"></span>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Download PDF</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-exam" class="tab-content">
+      <div class="card">
+        <div class="card-title">📝 Tuition Online Exam / Test</div>
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div>
+            <label style="font-size:0.82rem; font-weight:700;">Apna Naam / Roll No *</label>
+            <input type="text" id="exam-student-name" placeholder="Jaise: Aarav Kumar (101)" />
+          </div>
+          <div>
+            <label style="font-size:0.82rem; font-weight:700;">Exam Chunein</label>
+            <select id="exam-select" onchange="loadExamQuestions()"></select>
+          </div>
+        </div>
+        <div id="exam-questions-box"></div>
+        <div id="exam-result-box" style="margin-top: 16px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-notes" class="tab-content">
+      <div class="card">
+        <div class="card-title">📚 Pawan Sir ke Important Notes & Formulas</div>
+        <div id="stu-notes-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Pawan Kumar Nayak Tuition Classes</strong> • Khetko, Nayak Tola • Mob: 9031047883</p>
+    <p style="margin-top: 5px;">
+      Designed by <strong>Mantu Kumar</strong> | Instagram:
+      <a href="https://instagram.com/mantu._.kumar" target="_blank" rel="noopener noreferrer">@mantu._.kumar</a>
+    </p>
+    <p style="margin-top: 8px;">
+      <a href="teacher.html" style="color: #1e3a8a; font-size: 0.8rem;">🔐 Teacher Admin Panel (Only for Pawan Sir)</a>
+    </p>
+  </footer>
+
+  <script>
+    const DB_KEY = 'pawan_tuition_master_db_v2';
+    const SERVER_CACHE_KEY = 'pawan_last_server_json';
+
+    const fallbackDB = {
+      updatedAt: "Live Sync Ready",
+      notice: "Tuition Notice load ho raha hai...",
+      homework: "Homework load ho raha hai...",
+      students: [], exams: [], notes: []
+    };
+
+    let db = JSON.parse(localStorage.getItem(DB_KEY)) || fallbackDB;
+
+    function escapeHtml(text) {
+      const d = document.createElement('div'); d.textContent = text || ''; return d.innerHTML;
+    }
+
+    function showBanner(msg) {
+      const b = document.getElementById('sync-banner');
+      b.textContent = msg; b.style.display = 'block';
+      setTimeout(() => { b.style.display = 'none'; }, 5000);
+    }
+
+    async function loadLiveData() {
+      // 1. Check ?data= WhatsApp Link override
+      const params = new URLSearchParams(window.location.search);
+      const dataParam = params.get('data');
+      if (dataParam) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(escape(atob(dataParam))));
+          if (parsed && parsed.students) {
+            db = parsed;
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            showBanner("✅ WhatsApp Link se Naya Data Load Ho Gaya!");
+            renderAll();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Always fetch fresh data.json from GitHub/Netlify (no cache)
+      try {
+        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const text = await res.text();
+          const serverData = JSON.parse(text);
+          const lastServerText = localStorage.getItem(SERVER_CACHE_KEY);
+
+          // Agar GitHub data.json mein koi bhi change hua hai, turant update karo
+          if (text !== lastServerText || !localStorage.getItem(DB_KEY)) {
+            db = serverData;
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            localStorage.setItem(SERVER_CACHE_KEY, text);
+            if (lastServerText) showBanner("✅ Tuition Website par Naya Update Live Ho Gaya Hai!");
+          }
+        }
+      } catch (err) {
+        console.log("Fetching data.json skipped (offline or local file mode)");
+      }
+      renderAll();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === DB_KEY && e.newValue) {
+        db = JSON.parse(e.newValue);
+        renderAll();
+      }
+    });
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function renderAll() {
+      document.getElementById('last-updated-badge').textContent = "🕒 Updated: " + (db.updatedAt || "Live");
+      document.getElementById('stu-notice').textContent = db.notice || "Abhi koi naya notice nahi hai.";
+      document.getElementById('stu-homework').textContent = db.homework || "Aaj koi homework nahi diya gaya hai.";
+
+      const sorted = [...(db.students || [])].sort((a, b) => b.stars - a.stars).slice(0, 6);
+      document.getElementById('stu-leaderboard').innerHTML = sorted.map((s, i) => `
+        <div class="leader-item ${i === 0 ? 'top-1' : ''}">
+          <div><strong>${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)} ${escapeHtml(s.name)}</strong> <small style="color:#64748b;">(${escapeHtml(s.cls)})</small></div>
+          <div style="font-weight:800; color:#b45309;">${s.stars} ⭐</div>
+        </div>
+      `).join('');
+
+      document.getElementById('quick-list').innerHTML = "Roll Nos: " + (db.students || []).map(s => `<span style="cursor:pointer; text-decoration:underline; margin-right:8px;" onclick="document.getElementById('roll-input').value='${escapeHtml(s.roll)}'; findMyResult();">${escapeHtml(s.roll)} (${escapeHtml(s.name)})</span>`).join('');
+
+      const examSel = document.getElementById('exam-select');
+      examSel.innerHTML = (db.exams || []).map(ex => `<option value="${ex.id}">${escapeHtml(ex.title)} (${escapeHtml(ex.cls)})</option>`).join('');
+      loadExamQuestions();
+
+      document.getElementById('stu-notes-list').innerHTML = (db.notes || []).length === 0
+        ? '<p style="color:#64748b;">Abhi koi notes upload nahi kiye gaye hain.</p>'
+        : db.notes.map(n => `
+          <div class="note-card">
+            <h4 style="color:var(--primary);">${escapeHtml(n.title)} <small style="color:#64748b; font-weight:600;">(${escapeHtml(n.cls)})</small></h4>
+            <p style="white-space:pre-line; margin-top:6px; font-size:0.92rem;">${escapeHtml(n.content)}</p>
+          </div>
+        `).join('');
+    }
+
+    function findMyResult() {
+      const q = document.getElementById('roll-input').value.trim().toLowerCase();
+      if (!q) return alert('Kripya apna Roll No ya Naam likhein!');
+      const stu = (db.students || []).find(s => String(s.roll).toLowerCase() === q || s.name.toLowerCase().includes(q));
+      if (!stu) return alert('Is Roll No ya Naam ka koi student nahi mila!');
+
+      const m = stu.marks || { hindi: 0, english: 0, math: 0, science: 0, sst: 0 };
+      const rows = [
+        { sub: 'Hindi', val: Number(m.hindi) || 0 },
+        { sub: 'English', val: Number(m.english) || 0 },
+        { sub: 'Mathematics', val: Number(m.math) || 0 },
+        { sub: 'Science / EVS', val: Number(m.science) || 0 },
+        { sub: 'Social / GK', val: Number(m.sst) || 0 }
+      ];
+      const total = rows.reduce((a, b) => a + b.val, 0);
+      const pct = ((total / 500) * 100).toFixed(1);
+      const grade = pct >= 90 ? 'A+' : pct >= 75 ? 'A' : pct >= 60 ? 'B' : pct >= 40 ? 'C' : 'D';
+
+      document.getElementById('res-roll').textContent = stu.roll;
+      document.getElementById('res-name').textContent = stu.name;
+      document.getElementById('res-class').textContent = stu.cls;
+      document.getElementById('res-stars').textContent = stu.stars + ' ⭐';
+      document.getElementById('res-att').textContent = stu.present ? '✅ Present' : '❌ Absent';
+      document.getElementById('res-fee').textContent = stu.paid ? '💚 Paid' : '⏳ Pending';
+      document.getElementById('res-badge').textContent = stu.badge || '🌟 Star Student';
+      document.getElementById('res-remark').textContent = stu.remark || 'Keep working hard!';
+
+      document.getElementById('res-marks-body').innerHTML = rows.map(r => `
+        <tr><td>${r.sub}</td><td>100</td><td><strong>${r.val}</strong></td><td>${r.val >= 33 ? 'Pass' : 'Practice'}</td></tr>
+      `).join('') + `<tr style="background:#eff6ff; font-weight:800;"><td>Total</td><td>500</td><td>${total}</td><td>${pct}% (Grade ${grade})</td></tr>`;
+
+      document.getElementById('result-output').style.display = 'block';
+    }
+
+    let studentAnswers = {};
+    function loadExamQuestions() {
+      const examId = Number(document.getElementById('exam-select').value);
+      const exam = (db.exams || []).find(e => e.id === examId);
+      const box = document.getElementById('exam-questions-box');
+      document.getElementById('exam-result-box').innerHTML = '';
+      studentAnswers = {};
+
+      if (!exam || !exam.questions || exam.questions.length === 0) {
+        box.innerHTML = '<p style="color:#64748b;">Abhi koi exam available nahi hai.</p>';
+        return;
+      }
+
+      box.innerHTML = exam.questions.map((item, qIdx) => `
+        <div class="note-card">
+          <strong>Q${qIdx + 1}. ${escapeHtml(item.q)}</strong>
+          <div>
+            ${item.opts.map((opt, oIdx) => `
+              <button type="button" class="quiz-opt" id="opt-${qIdx}-${oIdx}" onclick="selectOpt(${qIdx}, ${oIdx})">
+                ${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('') + `<button class="btn btn-success" onclick="submitExam(${exam.id})">✅ Exam Submit Karein</button>`;
+    }
+
+    function selectOpt(qIdx, oIdx) {
+      studentAnswers[qIdx] = oIdx;
+      document.querySelectorAll(`[id^="opt-${qIdx}-"]`).forEach(el => el.classList.remove('selected'));
+      document.getElementById(`opt-${qIdx}-${oIdx}`).classList.add('selected');
+    }
+
+    function submitExam(examId) {
+      const stuName = document.getElementById('exam-student-name').value.trim();
+      if (!stuName) return alert('Pehle apna Naam aur Roll No upar likhein!');
+
+      const exam = db.exams.find(e => e.id === examId);
+      let score = 0;
+      exam.questions.forEach((item, qIdx) => {
+        const chosen = studentAnswers[qIdx];
+        const correctBtn = document.getElementById(`opt-${qIdx}-${item.ans}`);
+        if (correctBtn) correctBtn.classList.add('correct');
+        if (chosen === item.ans) score++;
+        else if (chosen !== undefined) {
+          const wrongBtn = document.getElementById(`opt-${qIdx}-${chosen}`);
+          if (wrongBtn) wrongBtn.classList.add('wrong');
+        }
+      });
+
+      const total = exam.questions.length;
+      const msg = `Namaste Pawan Sir! 🙏\nMaine Tuition Portal par *${exam.title}* exam diya hai.\n\n👤 Student: *${stuName}*\n📊 Score: *${score} / ${total}*`;
+      const waLink = `https://wa.me/919031047883?text=${encodeURIComponent(msg)}`;
+
+      document.getElementById('exam-result-box').innerHTML = `
+        <div style="background:#dcfce7; border:2px solid #10b981; padding:16px; border-radius:12px; text-align:center;">
+          <h3 style="color:#166534;">🎉 Exam Completed!</h3>
+          <p style="font-size:1.15rem; font-weight:800; margin:8px 0;">Aapka Score: ${score} / ${total}</p>
+          <a href="${waLink}" target="_blank" class="btn btn-whatsapp">📲 Pawan Sir ko Score WhatsApp Karein</a>
+        </div>
+      `;
+    }
+
+    loadLiveData();
+  </script>
+</body>
+</html>
