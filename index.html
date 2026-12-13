@@ -17,7 +17,7 @@
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 72px; }
 
     .header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
@@ -103,9 +103,59 @@
     .footer { text-align: center; margin-top: 30px; padding: 18px 14px; color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--border); }
     .footer a { color: #e1306c; font-weight: 700; text-decoration: none; }
 
+    /* Live Bottom Scrolling Credit Ticker */
+    .mantu-ticker {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+      color: #fff;
+      border-top: 2px solid #f59e0b;
+      padding: 8px 0;
+      z-index: 950;
+      overflow: hidden;
+      box-shadow: 0 -4px 15px rgba(15, 23, 42, 0.25);
+    }
+    .mantu-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: mantuScroll 26s linear infinite;
+    }
+    .mantu-ticker:hover .mantu-ticker-track {
+      animation-play-state: paused;
+    }
+    .mantu-ticker-group {
+      display: flex;
+      align-items: center;
+    }
+    .mantu-ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 28px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .mantu-insta-badge {
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      color: #fff !important;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.8rem;
+    }
+    @keyframes mantuScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
     @media (max-width: 680px) { .tabs { grid-template-columns: repeat(2, 1fr); } .header h1 { font-size: 1.3rem; } }
     @media print {
       body * { visibility: hidden; }
+      .mantu-ticker { display: none !important; }
       #printable-student-card, #printable-student-card * { visibility: visible; }
       #printable-student-card { position: absolute; left: 0; top: 0; width: 100%; }
     }
@@ -229,6 +279,40 @@
     </p>
   </footer>
 
+  <!-- Live Scrolling Bottom Credit Ad -->
+  <div class="mantu-ticker" aria-label="Website Developer Credit">
+    <div class="mantu-ticker-track">
+      <div class="mantu-ticker-group">
+        <span class="mantu-ticker-item">
+          ✨ Designed by <strong style="color:#fbbf24;">Mantu Kumar</strong> | Instagram:
+          <a class="mantu-insta-badge" href="https://instagram.com/mantu._.kumar" target="_blank" rel="noopener noreferrer">📸 @mantu._.kumar</a>
+        </span>
+        <span class="mantu-ticker-item">
+          💻 Apni Tuition ya Business ki Website banwane ke liye sampark karein — <strong style="color:#fbbf24;">Mantu Kumar</strong> | Instagram:
+          <a class="mantu-insta-badge" href="https://instagram.com/mantu._.kumar" target="_blank" rel="noopener noreferrer">📸 @mantu._.kumar</a>
+        </span>
+        <span class="mantu-ticker-item">
+          🚀 Designed by <strong style="color:#fbbf24;">Mantu Kumar</strong> | Instagram:
+          <a class="mantu-insta-badge" href="https://instagram.com/mantu._.kumar" target="_blank" rel="noopener noreferrer">📸 @mantu._.kumar</a>
+        </span>
+      </div>
+      <div class="mantu-ticker-group" aria-hidden="true">
+        <span class="mantu-ticker-item">
+          ✨ Designed by <strong style="color:#fbbf24;">Mantu Kumar</strong> | Instagram:
+          <a class="mantu-insta-badge" href="https://instagram.com/mantu._.kumar" target="_blank" rel="noopener noreferrer">📸 @mantu._.kumar</a>
+        </span>
+        <span class="mantu-ticker-item">
+          💻 Apni Tuition ya Business ki Website banwane ke liye sampark karein — <strong style="color:#fbbf24;">Mantu Kumar</strong> | Instagram:
+          <a class="mantu-insta-badge" href="https://instagram.com/mantu._.kumar" target="_blank" rel="noopener noreferrer">📸 @mantu._.kumar</a>
+        </span>
+        <span class="mantu-ticker-item">
+          🚀 Designed by <strong style="color:#fbbf24;">Mantu Kumar</strong> | Instagram:
+          <a class="mantu-insta-badge" href="https://instagram.com/mantu._.kumar" target="_blank" rel="noopener noreferrer">📸 @mantu._.kumar</a>
+        </span>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DB_KEY = 'pawan_tuition_master_db_v2';
     const SERVER_CACHE_KEY = 'pawan_last_server_json';
@@ -281,7 +365,6 @@
 
       let freshText = null;
 
-      // 1. Direct GitHub Live API (zero deploy delay)
       try {
         const ghRes = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/data.json?ref=${GITHUB_BRANCH}&t=${Date.now()}`, {
           cache: 'no-store'
@@ -292,7 +375,6 @@
         }
       } catch (e) {}
 
-      // 2. Fallback to local ./data.json
       if (!freshText) {
         try {
           const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
