@@ -284,11 +284,11 @@
     function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
 
     function checkPin() {
-      const savedPin = localStorage.getItem(PIN_KEY) || '1234';
+      const savedPin = localStorage.getItem(PIN_KEY) || '829113';
       if (document.getElementById('pin-input').value.trim() === savedPin) {
         document.getElementById('login-screen').style.display = 'none';
       } else {
-        alert('Galat PIN! Default PIN 1234 hai.');
+        alert('Galat PIN! Default PIN 829113 hai.');
       }
     }
 
