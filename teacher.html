@@ -267,7 +267,7 @@
         </div>
         <div class="form-group" style="margin-bottom: 14px; max-width: 240px;">
           <label>Teacher Admin PIN</label>
-          <input type="text" id="set-pin" value="829113" />
+          <input type="text" id="set-pin" value="1234" />
         </div>
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings & Connect</button>
@@ -347,7 +347,7 @@
     }
 
     function checkPin() {
-      const savedPin = localStorage.getItem(PIN_KEY) || '829113';
+      const savedPin = localStorage.getItem(PIN_KEY) || '1234';
       if (document.getElementById('pin-input').value.trim() === savedPin) {
         document.getElementById('login-screen').style.display = 'none';
       } else {
@@ -648,14 +648,14 @@
       document.getElementById('set-gh-branch').value = localStorage.getItem(GITHUB_BRANCH_KEY) || DEFAULT_BRANCH;
       document.getElementById('set-gh-token').value = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
       document.getElementById('set-site-url').value = localStorage.getItem(SITE_URL_KEY) || window.location.href.replace('teacher.html', 'index.html').split('?')[0];
-      document.getElementById('set-pin').value = localStorage.getItem(PIN_KEY) || '829113';
+      document.getElementById('set-pin').value = localStorage.getItem(PIN_KEY) || '1234';
     }
     function saveSettings() {
       localStorage.setItem(GITHUB_REPO_KEY, document.getElementById('set-gh-repo').value.trim() || DEFAULT_REPO);
       localStorage.setItem(GITHUB_BRANCH_KEY, document.getElementById('set-gh-branch').value.trim() || DEFAULT_BRANCH);
       localStorage.setItem(GITHUB_TOKEN_KEY, document.getElementById('set-gh-token').value.trim());
       localStorage.setItem(SITE_URL_KEY, document.getElementById('set-site-url').value.trim());
-      localStorage.setItem(PIN_KEY, document.getElementById('set-pin').value.trim() || '829113@');
+      localStorage.setItem(PIN_KEY, document.getElementById('set-pin').value.trim() || '1234');
       alert('✅ Settings Save! Ab Auto-Sync test kiya ja raha hai...');
       pushToGitHub();
     }
