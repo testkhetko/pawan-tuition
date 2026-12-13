@@ -27,6 +27,13 @@
       background: #fff; border: 2px solid #1e3a8a; border-radius: 14px; padding: 14px 18px;
       margin-bottom: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
+    .sync-pill {
+      display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-top: 4px;
+    }
+    .sync-pill.ok { background: #dcfce7; color: #166534; }
+    .sync-pill.saving { background: #dbeafe; color: #1e40af; }
+    .sync-pill.warn { background: #fef3c7; color: #92400e; }
+    .sync-pill.err { background: #fee2e2; color: #991b1b; }
 
     .tabs {
       display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; background: #fff;
@@ -95,7 +102,7 @@
       <p style="font-size: 0.86rem; color: var(--muted); margin-bottom: 16px;">
         Pawan Kumar Nayak Tuition Classes<br>(Default PIN: <strong>1234</strong>)
       </p>
-      <input type="password" id="pin-input" placeholder="Enter 4-Digit PIN" style="text-align: center; font-size: 1.1rem; margin-bottom: 12px;" />
+      <input type="password" id="pin-input" placeholder="Enter PIN" style="text-align: center; font-size: 1.1rem; margin-bottom: 12px;" onkeydown="if(event.key==='Enter') checkPin()" />
       <button class="btn btn-primary" style="width: 100%;" onclick="checkPin()">Unlock Admin Panel</button>
       <p style="margin-top: 12px;"><a href="index.html" style="font-size: 0.82rem; color: #2563eb;">⬅️ Student Portal par jaayein</a></p>
     </div>
@@ -103,21 +110,21 @@
 
   <header class="header">
     <h1>👨‍🏫 Pawan Kumar Nayak — Teacher Admin Panel</h1>
-    <p style="font-size: 0.86rem; opacity: 0.9;">Khetko, Nayak Tola • Mob: 9031047883 • GitHub & Netlify Connected</p>
+    <p style="font-size: 0.86rem; opacity: 0.9;">Khetko, Nayak Tola • Mob: 9031047883 • Auto-Sync Enabled</p>
   </header>
 
   <div class="container">
-    <!-- GitHub + Netlify Sync Control -->
+    <!-- Auto-Sync Control Bar -->
     <div class="sync-bar">
       <div>
-        <strong style="color: #1e3a8a;">🚀 GitHub & Netlify Live Update Control</strong>
+        <strong style="color: #1e3a8a;">🚀 Automatic Live Update Status</strong>
         <p style="font-size: 0.82rem; color: #475569;">
-          Changes karne ke baad <strong>Copy / Download data.json</strong> karke GitHub par paste karein — Netlify site apne aap update ho jayegi!
+          Aap jo bhi badlav karenge, wo <strong>apne aap GitHub aur Student Portal par live</strong> ho jayega!
         </p>
+        <div id="auto-sync-status" class="sync-pill warn">Checking sync settings...</div>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn btn-dark" onclick="copyDataJson()">📋 Copy data.json</button>
-        <button class="btn btn-success" onclick="downloadDataJson()">⬇️ Download data.json</button>
+        <button class="btn btn-success" onclick="pushToGitHub()">🔄 Sync Now</button>
         <button class="btn btn-whatsapp" onclick="publishWhatsAppSync()">📲 WhatsApp Link</button>
         <a href="index.html" target="_blank" class="btn btn-primary">🌐 Student Portal</a>
       </div>
@@ -155,7 +162,7 @@
       <div class="card">
         <div class="card-title">
           <span>📋 Students List</span>
-          <button class="btn btn-outline btn-sm" onclick="reloadFromGitHub()">🔄 GitHub (data.json) se Reload Karein</button>
+          <button class="btn btn-outline btn-sm" onclick="reloadFromGitHub(false)">🔄 GitHub se Reload Karein</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -177,7 +184,7 @@
           <label>Aaj ka Homework</label>
           <textarea id="ed-homework" rows="4"></textarea>
         </div>
-        <button class="btn btn-success" onclick="saveNoticeAndHW()">💾 Save Notice & Homework</button>
+        <button class="btn btn-success" onclick="saveNoticeAndHW()">💾 Save & Auto-Update Notice / Homework</button>
       </div>
     </section>
 
@@ -225,20 +232,48 @@
           <p style="font-size: 0.78rem; color: var(--muted);">Khetko, Nayak Tola • 📞 9031047883</p>
         </div>
       </div>
+      <div class="card">
+        <div class="card-title">📄 Saved Notes List</div>
+        <div id="admin-notes-list"></div>
+      </div>
     </section>
 
     <section id="tab-settings" class="tab-content">
       <div class="card">
-        <div class="card-title">⚙️ Netlify URL & Admin PIN Settings</div>
+        <div class="card-title">🚀 GitHub Auto-Sync Settings (Sirf Ek Baar Bharein)</div>
+        <div style="background:#eff6ff; border-left:4px solid #2563eb; padding:12px; border-radius:8px; margin-bottom:14px; font-size:0.84rem;">
+          <strong>Auto-Sync kaise chalu karein?</strong><br>
+          1. GitHub -> Settings -> Developer settings -> Personal access tokens -> <strong>Fine-grained tokens</strong> par jaayein.<br>
+          2. Repository access mein <code>pawan-tuition</code> chunein aur <strong>Permissions -> Contents: Read and write</strong> karein.<br>
+          3. Token generate karke niche paste karein aur Save dabayein (ye sirf aapke browser mein safe rahega).
+        </div>
+        <div class="form-grid" style="margin-bottom: 12px;">
+          <div class="form-group">
+            <label>GitHub Repo (username/repo)</label>
+            <input type="text" id="set-gh-repo" placeholder="testkhetko/pawan-tuition" />
+          </div>
+          <div class="form-group">
+            <label>Branch Name</label>
+            <input type="text" id="set-gh-branch" placeholder="main" />
+          </div>
+        </div>
         <div class="form-group" style="margin-bottom: 12px;">
-          <label>Aapki Netlify Website ka Link (e.g. https://pawan-tuition.netlify.app/index.html)</label>
+          <label>GitHub Personal Access Token (Auto-Save ke liye)</label>
+          <input type="password" id="set-gh-token" placeholder="github_pat_... ya ghp_..." />
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label>Aapki Live Website ka Link (WhatsApp Share ke liye)</label>
           <input type="text" id="set-site-url" />
         </div>
         <div class="form-group" style="margin-bottom: 14px; max-width: 240px;">
           <label>Teacher Admin PIN</label>
           <input type="text" id="set-pin" value="1234" />
         </div>
-        <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings & Connect</button>
+          <button class="btn btn-dark" onclick="copyDataJson()">📋 Manual Copy JSON</button>
+          <button class="btn btn-outline" onclick="downloadDataJson()">⬇️ Download JSON</button>
+        </div>
       </div>
     </section>
   </div>
@@ -278,50 +313,188 @@
     const DB_KEY = 'pawan_tuition_master_db_v2';
     const PIN_KEY = 'pawan_admin_pin';
     const SITE_URL_KEY = 'pawan_student_site_url';
+    const GITHUB_REPO_KEY = 'pawan_gh_repo';
+    const GITHUB_BRANCH_KEY = 'pawan_gh_branch';
+    const GITHUB_TOKEN_KEY = 'pawan_gh_token';
+    const DEFAULT_REPO = 'testkhetko/pawan-tuition';
+    const DEFAULT_BRANCH = 'main';
 
     let db = JSON.parse(localStorage.getItem(DB_KEY)) || { updatedAt: "", notice: "", homework: "", students: [], exams: [], notes: [] };
+    let syncTimer = null;
+    let isSyncing = false;
+    let pendingSync = false;
 
     function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t || ''; return d.innerHTML; }
 
+    function toBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function fromBase64(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function setSyncStatus(state, msg) {
+      const el = document.getElementById('auto-sync-status');
+      if (!el) return;
+      el.className = 'sync-pill ' + state;
+      el.textContent = msg;
+    }
+
     function checkPin() {
-      const savedPin = localStorage.getItem(PIN_KEY) || '829113';
+      const savedPin = localStorage.getItem(PIN_KEY) || '1234';
       if (document.getElementById('pin-input').value.trim() === savedPin) {
         document.getElementById('login-screen').style.display = 'none';
       } else {
-        alert('Galat PIN! Default PIN Dale hai.');
+        alert('Galat PIN! Default PIN 1234 hai.');
       }
     }
 
-    function saveDB() {
+    function saveDB(immediate = false) {
       db.updatedAt = new Date().toLocaleString('en-IN');
       localStorage.setItem(DB_KEY, JSON.stringify(db));
+
+      const token = (localStorage.getItem(GITHUB_TOKEN_KEY) || '').trim();
+      if (!token) {
+        setSyncStatus('warn', '⚠️ Auto-Sync OFF (Settings mein GitHub Token daalein)');
+        return;
+      }
+
+      setSyncStatus('saving', '⏳ Auto-saving...');
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        pushToGitHub();
+      }, immediate ? 50 : 1500);
+    }
+
+    async function pushToGitHub() {
+      const repo = (localStorage.getItem(GITHUB_REPO_KEY) || DEFAULT_REPO).trim();
+      const branch = (localStorage.getItem(GITHUB_BRANCH_KEY) || DEFAULT_BRANCH).trim();
+      const token = (localStorage.getItem(GITHUB_TOKEN_KEY) || '').trim();
+
+      if (!token) {
+        setSyncStatus('warn', '⚠️ Settings tab mein jaakar GitHub Token save karein');
+        return;
+      }
+
+      if (isSyncing) {
+        pendingSync = true;
+        return;
+      }
+      isSyncing = true;
+      setSyncStatus('saving', '🚀 Live update bhej rahe hain...');
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/data.json`;
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+
+        if (getRes.ok) {
+          const getData = await getRes.json();
+          sha = getData.sha;
+        } else if (getRes.status !== 404) {
+          const err = await getRes.json().catch(() => ({}));
+          throw new Error(err.message || `GitHub Read Error (${getRes.status})`);
+        }
+
+        const body = {
+          message: `Auto-update data.json (${db.updatedAt || 'live'})`,
+          content: toBase64(JSON.stringify(db, null, 2)),
+          branch: branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `GitHub Save Error (${putRes.status})`);
+        }
+
+        setSyncStatus('ok', `✅ Live Updated! (${new Date().toLocaleTimeString('en-IN')})`);
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('err', `❌ Sync Error: ${err.message}`);
+      } finally {
+        isSyncing = false;
+        if (pendingSync) {
+          pendingSync = false;
+          pushToGitHub();
+        }
+      }
     }
 
     async function initAdmin() {
-      if (!localStorage.getItem(DB_KEY)) {
-        await reloadFromGitHub(true);
-      } else {
-        renderAllAdmin();
-      }
+      loadSettings();
+      const token = (localStorage.getItem(GITHUB_TOKEN_KEY) || '').trim();
+      setSyncStatus(token ? 'ok' : 'warn', token ? '✅ Auto-Sync Active' : '⚠️ Auto-Sync OFF (Settings mein GitHub Token daalein)');
+      await reloadFromGitHub(true);
     }
 
     async function reloadFromGitHub(silent = false) {
+      const repo = (localStorage.getItem(GITHUB_REPO_KEY) || DEFAULT_REPO).trim();
+      const branch = (localStorage.getItem(GITHUB_BRANCH_KEY) || DEFAULT_BRANCH).trim();
+      const token = (localStorage.getItem(GITHUB_TOKEN_KEY) || '').trim();
+
+      let loaded = false;
       try {
-        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        const res = await fetch(`https://api.github.com/repos/${repo}/contents/data.json?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, {
+          headers, cache: 'no-store'
+        });
         if (res.ok) {
-          db = await res.json();
-          localStorage.setItem(DB_KEY, JSON.stringify(db));
-          renderAllAdmin();
-          if (!silent) alert('✅ GitHub (data.json) se fresh data load ho gaya!');
+          const data = await res.json();
+          if (data.content) {
+            db = JSON.parse(fromBase64(data.content));
+            loaded = true;
+          }
         }
-      } catch (e) {
-        if (!silent) alert('data.json load nahi ho paya (Netlify/GitHub par chalane par ye automatic chalega).');
-        renderAllAdmin();
+      } catch (e) {}
+
+      if (!loaded) {
+        try {
+          const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            db = await res.json();
+            loaded = true;
+          }
+        } catch (e) {}
       }
+
+      if (loaded) {
+        db.students = db.students || [];
+        db.exams = db.exams || [];
+        db.notes = db.notes || [];
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+        if (!silent) alert('✅ GitHub se fresh data load ho gaya!');
+      } else if (!silent) {
+        alert('Fresh data load nahi ho paya. Local saved data dikhaya ja raha hai.');
+      }
+      renderAllAdmin();
     }
 
     function renderAllAdmin() {
-      renderStudents(); loadNoticeHW(); renderExams(); loadSettings();
+      renderStudents(); loadNoticeHW(); renderExams(); renderNotes();
     }
 
     function switchTab(id, btn) {
@@ -379,8 +552,7 @@
         };
         s.badge = document.getElementById('m-badge').value;
         s.remark = document.getElementById('m-remark').value;
-        saveDB(); closeMarksModal();
-        alert('✅ Marks save ho gaye! Ab upar se Copy/Download data.json karke GitHub par update kar dein.');
+        saveDB(true); closeMarksModal();
       }
     }
 
@@ -413,7 +585,7 @@
     function saveNoticeAndHW() {
       db.notice = document.getElementById('ed-notice').value;
       db.homework = document.getElementById('ed-homework').value;
-      saveDB(); alert('✅ Save ho gaya! GitHub par update karne ke liye Copy/Download data.json dabayein.');
+      saveDB(true);
     }
 
     function addExamQuestion() {
@@ -426,15 +598,17 @@
       if (!db.exams || db.exams.length === 0) db.exams = [{ id: 1, title, cls, questions: [] }];
       db.exams[0].title = title; db.exams[0].cls = cls;
       db.exams[0].questions.push({ q, opts, ans });
-      saveDB();
+      saveDB(true);
       document.getElementById('q-text').value = '';
       ['q-o1', 'q-o2', 'q-o3', 'q-o4'].forEach(id => document.getElementById(id).value = '');
-      renderExams(); alert('✅ Question add ho gaya!');
+      renderExams();
     }
-    function delQuestion(idx) { db.exams[0].questions.splice(idx, 1); saveDB(); renderExams(); }
+    function delQuestion(idx) { db.exams[0].questions.splice(idx, 1); saveDB(true); renderExams(); }
     function renderExams() {
-      const ex = (db.exams && db.exams[0]) ? db.exams[0] : { questions: [] };
-      document.getElementById('admin-exam-list').innerHTML = ex.questions.map((item, i) => `
+      const ex = (db.exams && db.exams[0]) ? db.exams[0] : { title: 'Weekly Practice Test (All Subjects)', cls: 'All Classes', questions: [] };
+      if (ex.title) document.getElementById('ex-title').value = ex.title;
+      if (ex.cls) document.getElementById('ex-cls').value = ex.cls;
+      document.getElementById('admin-exam-list').innerHTML = (ex.questions || []).map((item, i) => `
         <div style="background:#f8fafc; padding:10px; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <div><strong>Q${i + 1}. ${escapeHtml(item.q)}</strong><br><small style="color:#166534;">Ans: ${escapeHtml(item.opts[item.ans])}</small></div>
           <button class="btn btn-danger btn-sm" onclick="delQuestion(${i})">Delete</button>
@@ -448,30 +622,48 @@
       const content = document.getElementById('n-content').value.trim();
       if (!title || !content) return alert('Title aur Notes likhein!');
       db.notes.unshift({ id: Date.now(), title, cls, content });
-      saveDB();
+      saveDB(true);
+      renderNotes();
       document.getElementById('qr-title-pv').textContent = title;
       const box = document.getElementById('qrcode-box'); box.innerHTML = '';
       if (typeof QRCode !== 'undefined') new QRCode(box, { text: `${title}\n${content}`, width: 150, height: 150 });
-      alert('✅ Note save ho gaya & QR Code ready hai!');
+      document.getElementById('n-title').value = '';
+      document.getElementById('n-content').value = '';
+    }
+    function delNote(id) {
+      db.notes = (db.notes || []).filter(n => n.id !== id);
+      saveDB(true); renderNotes();
+    }
+    function renderNotes() {
+      document.getElementById('admin-notes-list').innerHTML = (db.notes || []).map(n => `
+        <div style="background:#f8fafc; padding:10px; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div><strong>${escapeHtml(n.title)}</strong> <small>(${escapeHtml(n.cls)})</small><br><small style="white-space:pre-line;">${escapeHtml(n.content)}</small></div>
+          <button class="btn btn-danger btn-sm" onclick="delNote(${n.id})">Delete</button>
+        </div>
+      `).join('') || '<p>Koi note nahi hai.</p>';
     }
 
     function loadSettings() {
+      document.getElementById('set-gh-repo').value = localStorage.getItem(GITHUB_REPO_KEY) || DEFAULT_REPO;
+      document.getElementById('set-gh-branch').value = localStorage.getItem(GITHUB_BRANCH_KEY) || DEFAULT_BRANCH;
+      document.getElementById('set-gh-token').value = localStorage.getItem(GITHUB_TOKEN_KEY) || '';
       document.getElementById('set-site-url').value = localStorage.getItem(SITE_URL_KEY) || window.location.href.replace('teacher.html', 'index.html').split('?')[0];
       document.getElementById('set-pin').value = localStorage.getItem(PIN_KEY) || '1234';
     }
     function saveSettings() {
+      localStorage.setItem(GITHUB_REPO_KEY, document.getElementById('set-gh-repo').value.trim() || DEFAULT_REPO);
+      localStorage.setItem(GITHUB_BRANCH_KEY, document.getElementById('set-gh-branch').value.trim() || DEFAULT_BRANCH);
+      localStorage.setItem(GITHUB_TOKEN_KEY, document.getElementById('set-gh-token').value.trim());
       localStorage.setItem(SITE_URL_KEY, document.getElementById('set-site-url').value.trim());
       localStorage.setItem(PIN_KEY, document.getElementById('set-pin').value.trim() || '1234');
-      alert('✅ Settings Save!');
+      alert('✅ Settings Save! Ab Auto-Sync test kiya ja raha hai...');
+      pushToGitHub();
     }
 
-    // GitHub Helpers
     function copyDataJson() {
       const formatted = JSON.stringify(db, null, 2);
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(formatted).then(() => {
-          alert('📋 data.json copy ho gaya!\nAb GitHub par data.json khol kar paste aur Commit kar dein.');
-        });
+        navigator.clipboard.writeText(formatted).then(() => alert('📋 data.json copy ho gaya!'));
       } else {
         prompt('Niche se poora code copy karein:', formatted);
       }
@@ -487,7 +679,7 @@
 
     function publishWhatsAppSync() {
       const baseUrl = localStorage.getItem(SITE_URL_KEY) || window.location.href.replace('teacher.html', 'index.html').split('?')[0];
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(db))));
+      const encoded = toBase64(JSON.stringify(db));
       const syncLink = `${baseUrl}?data=${encodeURIComponent(encoded)}`;
       const msg = `📢 *Pawan Kumar Nayak Tuition Classes*\n\nNaya Result, Homework aur Exam update ho gaya hai! Dekhne ke liye click karein:\n${syncLink}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
