@@ -52,17 +52,32 @@
       "questions": [
         {
           "q": "India ki Rajdhani (Capital) kya hai?",
-          "opts": ["Mumbai", "New Delhi", "Patna", "Ranchi"],
+          "opts": [
+            "Mumbai",
+            "New Delhi",
+            "Patna",
+            "Ranchi"
+          ],
           "ans": 1
         },
         {
           "q": "Paani (Water) ka chemical formula kya hai?",
-          "opts": ["CO2", "O2", "H2O", "NaCl"],
+          "opts": [
+            "CO2",
+            "O2",
+            "H2O",
+            "NaCl"
+          ],
           "ans": 2
         },
         {
           "q": "15 × 6 kitna hota hai?",
-          "opts": ["80", "85", "90", "95"],
+          "opts": [
+            "80",
+            "85",
+            "90",
+            "95"
+          ],
           "ans": 2
         }
       ]
